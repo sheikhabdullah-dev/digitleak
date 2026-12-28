@@ -65,7 +65,7 @@ On the command line, arguments are Python expressions, and `np` and `math` can b
 digitleak stats.py variance "np.array([1e8 + 1, 1e8 + 2, 1e8 + 3])" --digits 8
 ```
 
-The exit code is 0 for enough digits and 1 for too few. The default is 10 digits, or 4 for `float32`. For a result that should be zero, digits have no meaning; `near_zero=1e-12` (or `--near-zero 1e-12`) says which error is fine.
+The exit code is 0 for enough digits, 1 for too few, and 2 if the file, the function or an argument cannot be read. The default is 10 digits, or 4 for `float32`. For a result that should be zero, digits have no meaning; `near_zero=1e-12` (or `--near-zero 1e-12`) says which error is fine.
 
 For known patterns the report names a better formula, such as `np.expm1(x)` for `exp(x) - 1`. It does so only after trying it on the numbers at hand.
 
