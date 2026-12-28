@@ -14,7 +14,8 @@ import digitleak
 def _load(path: Path):
     spec = importlib.util.spec_from_file_location(path.stem, path)
     if spec is None or not path.is_file():
-        raise SystemExit(f"digitleak: {path} is not a Python file")
+        print(f"digitleak: {path} is not a Python file", file=sys.stderr)
+        raise SystemExit(2)
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(path.resolve().parent))
     sys.modules[path.stem] = module
@@ -41,7 +42,13 @@ def main(arguments: list[str] | None = None) -> int:
         print(f"digitleak: {options.file} has no function {options.function}", file=sys.stderr)
         return 2
     names = {"np": np, "math": math}
-    values = [eval(text, names) for text in options.argument]  # noqa: S307
+    values = []
+    for text in options.argument:
+        try:
+            values.append(eval(text, names))  # noqa: S307
+        except Exception as error:
+            print(f"digitleak: cannot read the argument {text!r}: {error}", file=sys.stderr)
+            return 2
     report = digitleak.check(function, *values, digits=options.digits, near_zero=options.near_zero)
     print(report)
     return 0 if report.ok else 1

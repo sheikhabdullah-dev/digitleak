@@ -246,8 +246,12 @@ def test_command_line(tmp_path, capsys):
     assert "np.expm1(x)" in capsys.readouterr().out
     assert main([str(file), "gain", "1e-9", "--digits", "5"]) == 0
     assert main([str(file), "nothing"]) == 2
-    with pytest.raises(SystemExit):
+    assert main([str(file), "gain", "1e-9x"]) == 2
+    assert main([str(file), "gain", "speed"]) == 2
+    assert "cannot read the argument 'speed'" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as stop:
         main([str(tmp_path / "absent.py"), "gain"])
+    assert stop.value.code == 2
     with pytest.raises(SystemExit):
         main(["--version"])
     assert digitleak.__version__ in capsys.readouterr().out
