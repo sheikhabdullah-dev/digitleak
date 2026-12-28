@@ -115,6 +115,18 @@ def test_only_the_steps_that_matter_are_blamed():
     assert blamed(report) == ["np.exp(y) - 1"]
 
 
+def test_a_rewrite_is_only_offered_when_it_helps():
+    """np.expm1 alone does not save this one, because the logarithm has lost its digits too."""
+
+    def gain(rate, days):
+        x = np.log(1 + rate) * days
+        return np.exp(x) - 1
+
+    advice = check(gain, 1e-11, 3.0).advice[0]
+    assert "np.expm1(x)" in advice and "too few digits as well" in advice and "np.log1p(x)" in advice
+    assert "Use" not in check(variance, np.array([1e8 + 1, 1e8 + 2, 1e8 + 4])).advice[0]
+
+
 def test_a_sum_in_a_loop():
     report = check(loop_sum, 20000, digits=13)
     assert blamed(report) == ["total += 0.1"]
